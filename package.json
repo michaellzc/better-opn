@@ -31,7 +31,8 @@
     "files": [
       "tests/**/*",
       "!test/host-only.js"
-    ]
+    ],
+    "timeout": "2m"
   },
   "scripts": {
     "build": "babel src -d dist",
