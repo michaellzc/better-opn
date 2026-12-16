@@ -1,4 +1,5 @@
-const test = require('ava');
+const {setTimeout: sleep} = require('timers/promises');
+const test = require('ava').default;
 const countBy = require('lodash.countby');
 const puppeteer = require('puppeteer-core');
 const open = require('../src');
@@ -7,17 +8,24 @@ const browserName = 'Google Chrome';
 const openUrl = 'https://www.google.com/';
 const openSecondUrl = 'https://stackoverflow.com/';
 let chromeExecutablePath;
-if (process.platform === 'darwin') {
-  chromeExecutablePath = `/Applications/${browserName}.app/Contents/MacOS/${browserName}`;
-} else if (process.platform === 'linux') {
-  // https://github.com/mujo-code/puppeteer-headful#usage
-  chromeExecutablePath = process.env.PUPPETEER_EXEC_PATH;
-} else if (process.platform === 'win32') {
-  chromeExecutablePath = 'Chrome';
-}
+switch (process.platform) {
+  case 'darwin': {
+    chromeExecutablePath = `/Applications/${browserName}.app/Contents/MacOS/${browserName}`;
+    break;
+  }
 
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  case 'linux': {
+    // https://github.com/mujo-code/puppeteer-headful#usage
+    chromeExecutablePath = process.env.PUPPETEER_EXEC_PATH;
+    break;
+  }
+
+  case 'win32': {
+    chromeExecutablePath = 'Chrome';
+    break;
+  }
+
+  default:
 }
 
 test.serial('the same tab is reused in browser on macOS', async t => {
@@ -37,7 +45,8 @@ test.serial('the same tab is reused in browser on macOS', async t => {
     await sleep(5000);
 
     // Get open pages/tabs
-    const openPages = (await browser.pages()).map(each => each.url());
+    const pages = await browser.pages();
+    const openPages = pages.map(each => each.url());
     const openPagesCounter = countBy(openPages);
     // Expect only one page is opened
     t.is(openPagesCounter[openUrl], 1);
@@ -69,7 +78,8 @@ test.serial(
       await sleep(5000);
 
       // Get open pages/tabs
-      const openPages = (await browser.pages()).map(each => each.url());
+      const pages = await browser.pages();
+      const openPages = pages.map(each => each.url());
       const openPagesCounter = countBy(openPages);
       // Expect only one of each page is opened
       t.is(openPagesCounter[openUrl], 1);
@@ -98,7 +108,8 @@ test.serial('open url in browser', async t => {
   await sleep(5000);
 
   // Get open pages/tabs
-  const openPages = (await browser.pages()).map(each => each.url());
+  const pages = await browser.pages();
+  const openPages = pages.map(each => each.url());
   const openPagesCounter = countBy(openPages);
 
   // Expect page is opened
@@ -121,7 +132,8 @@ test.serial(
     await open(openUrl);
 
     // Get open pages/tabs
-    const openPages = (await browser.pages()).map(each => each.url());
+    const pages = await browser.pages();
+    const openPages = pages.map(each => each.url());
     const openPagesCounter = countBy(openPages);
 
     // Expect no page is opened

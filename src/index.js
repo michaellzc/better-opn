@@ -33,7 +33,7 @@ const normalizeURLToMatch = target => {
   try {
     // Url module is deprecated on newer version of NodeJS, only use it when URL class is not supported (like Node 8)
     const URL =
-      // eslint-disable-next-line node/prefer-global/url
+      // eslint-disable-next-line n/prefer-global/url
       typeof global.URL === 'undefined' ? require('url').URL : global.URL;
     const url = new URL(target);
     return url.origin;
@@ -44,7 +44,7 @@ const normalizeURLToMatch = target => {
 
 // Copy from
 // https://github.com/facebook/create-react-app/blob/master/packages/react-dev-utils/openBrowser.js#L64
-// eslint-disable-next-line unicorn/prevent-abbreviations
+// eslint-disable-next-line unicorn/name-replacements
 const startBrowserProcess = (browser, url, opts = {}, args = []) => {
   // If we're on OS X, the user hasn't specifically
   // requested a different browser, we can try opening
